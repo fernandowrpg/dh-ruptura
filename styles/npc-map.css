@@ -1,0 +1,52 @@
+.ruptura-mapa .window-content { padding: 0; overflow: hidden; }
+.ruptura-mapa-root { display: flex; flex-direction: column; height: 100%; --rptm-npc: var(--rpt-accent, #c9a24a); --rptm-nota: var(--rpt-pale, #7aa2f7); --rptm-linha: rgba(160,160,170,.35); --rptm-fundo: var(--rpt-void, #16161c); }
+.ruptura-mapa .barra { display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.1); flex: 0 0 auto; }
+.ruptura-mapa .barra button { flex: 0 0 auto; width: auto; white-space: nowrap; }
+.ruptura-mapa .barra .busca { flex: 1 1 auto; }
+.ruptura-mapa .barra select { flex: 0 0 160px; }
+.ruptura-mapa .barra .check { display: flex; align-items: center; gap: 4px; white-space: nowrap; flex: 0 0 auto; }
+.ruptura-mapa .corpo { display: flex; flex: 1 1 auto; min-height: 0; }
+
+.ruptura-mapa svg.grafo { flex: 1 1 auto; height: 100%; background: radial-gradient(circle at center, var(--rpt-panel, #20202a), var(--rptm-fundo)); cursor: grab; touch-action: none; user-select: none; }
+.ruptura-mapa svg.grafo:active { cursor: grabbing; }
+.ruptura-mapa svg line { stroke: var(--rptm-linha); stroke-width: 1.4; transition: opacity .15s; }
+.ruptura-mapa svg .no { cursor: pointer; transition: opacity .15s; }
+.ruptura-mapa svg .no text { fill: #ddd; font-size: 11px; text-anchor: middle; paint-order: stroke; stroke: #111; stroke-width: 3px; pointer-events: none; }
+.ruptura-mapa svg .npc .borda { fill: #222; stroke: var(--rptm-npc); stroke-width: 2.5; }
+.ruptura-mapa svg .npc text { font-size: 12px; font-weight: bold; }
+.ruptura-mapa svg .nota circle { fill: var(--rptm-nota); stroke: #0d1020; stroke-width: 1.5; }
+.ruptura-mapa svg .no:hover circle { filter: brightness(1.25); }
+.ruptura-mapa svg.foco .no:not(.ativo), .ruptura-mapa svg.foco line:not(.ativo) { opacity: .15; }
+.ruptura-mapa svg line.ativo { stroke: var(--rpt-hot, #e8d49a); stroke-width: 2; }
+.ruptura-mapa svg .selecionado .borda, .ruptura-mapa svg .nota.selecionado circle { stroke: #fff; stroke-width: 3.5; }
+.ruptura-mapa svg .no.apagado { opacity: .12; }
+
+.ruptura-mapa .painel { flex: 0 0 300px; overflow-y: auto; padding: 8px 10px; border-left: 1px solid rgba(255,255,255,.1); }
+.ruptura-mapa .painel h2 { margin: 6px 0; border: none; }
+.ruptura-mapa .painel h3 { margin: 10px 0 4px; font-size: 1em; opacity: .8; }
+.ruptura-mapa .painel .voltar { width: auto; margin-bottom: 6px; }
+.ruptura-mapa .painel .botoes { display: flex; gap: 6px; margin: 8px 0; }
+.ruptura-mapa .npc-cab { display: flex; align-items: center; gap: 8px; }
+.ruptura-mapa .npc-cab img { width: 56px; height: 56px; object-fit: cover; border-radius: 50%; border: 2px solid var(--rptm-npc); }
+.ruptura-mapa ul.notas { list-style: none; margin: 0; padding: 0; }
+.ruptura-mapa ul.notas li { padding: 6px 8px; margin-bottom: 4px; border-radius: 4px; border-left: 3px solid var(--rptm-nota); background: rgba(255,255,255,.04); cursor: pointer; display: flex; flex-direction: column; }
+.ruptura-mapa ul.notas li:hover { background: rgba(255,255,255,.1); }
+.ruptura-mapa ul.notas li span { font-size: .85em; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ruptura-mapa .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ruptura-mapa .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 12px; background: rgba(201,162,74,.2); cursor: pointer; }
+.ruptura-mapa .chip img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: none; }
+.ruptura-mapa .texto { white-space: pre-wrap; margin: 10px 0; line-height: 1.4; }
+.ruptura-mapa .vazio, .ruptura-mapa .dica { opacity: .6; font-size: .9em; }
+
+.ruptura-mapa-editor .lista-npcs { max-height: 220px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 4px; }
+.ruptura-mapa-editor .lista-npcs .npc { display: flex; align-items: center; gap: 6px; padding: 2px; cursor: pointer; }
+.ruptura-mapa-editor .lista-npcs img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: none; }
+.ruptura-mapa-abrir { margin-top: 4px; }
+.ruptura-mapa-root { --rptm-local: #6fcf97; }
+.ruptura-mapa svg .local rect { fill: var(--rptm-local); stroke: #0d2016; stroke-width: 2; }
+.ruptura-mapa svg .local text { fill: #bff0d2; font-weight: bold; }
+.ruptura-mapa svg .local.selecionado rect { stroke: #fff; stroke-width: 3.5; }
+.ruptura-mapa ul.notas li.local { border-left-color: var(--rptm-local); }
+.ruptura-mapa .tag-local { color: var(--rptm-local); font-size: .9em; }
+.ruptura-mapa .campo-ficha { max-height: 220px; overflow-y: auto; padding: 6px; background: rgba(255,255,255,.04); border-radius: 4px; }
+.ruptura-mapa .campo-ficha img { max-width: 100%; }

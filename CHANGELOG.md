@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0
+
+- **Mapa de NPCs:** cada jogador faz as próprias notas e locais e os liga aos NPCs que pode ver (permissão Limitada ou maior), num mapa mental no estilo do grafo do Obsidian, nas cores do andar. Botão nos controles de token, no diretório de Atores e no menu de contexto do ator. O mestre escolhe o campo da ficha mostrado e pode ver o mapa de qualquer jogador. API `npcMap` para macros.
+
 ## 0.12.1
 
 - Quadro de Pessoal: a Vesper, Gerente dos Separados, fica lotada no Anel 01. Para o mestre, a ficha dela mostra que ela é a Umbris, a Voz de Dearani, que deixou de aparecer como uma pessoa separada.

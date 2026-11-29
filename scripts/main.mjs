@@ -14,12 +14,14 @@ import { registerVitalsWidget } from './widgets/party-vitals.mjs';
 import { countdownsApi, registerCountdownsWidget } from './widgets/countdowns.mjs';
 import { registerSigils, sigilsApi } from './widgets/sigils.mjs';
 import { registerRingsMap, ringsMapApi } from './widgets/rings-map.mjs';
+import { registerNpcMap, npcMapApi } from "./widgets/npc-map.mjs";
 import builtinThemes from '../themes/index.mjs';
 
 registerVitalsWidget();
 registerCountdownsWidget();
 registerSigils();
 registerRingsMap();
+registerNpcMap();
 registerVariantHooks();
 
 const api = {
@@ -32,6 +34,7 @@ const api = {
   countdowns: countdownsApi,
   sigils: sigilsApi,
   ringsMap: ringsMapApi,
+  npcMap: npcMapApi,
   getActiveVariant: () => resolveActiveVariant(),
   announceVariant: (id) => announceVariant(id ? getVariants().find((variant) => variant.id === id) : resolveActiveVariant())
 };
