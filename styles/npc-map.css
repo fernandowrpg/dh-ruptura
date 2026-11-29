@@ -41,7 +41,7 @@
 .ruptura-mapa-editor .lista-npcs { max-height: 220px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 4px; }
 .ruptura-mapa-editor .lista-npcs .npc { display: flex; align-items: center; gap: 6px; padding: 2px; cursor: pointer; }
 .ruptura-mapa-editor .lista-npcs img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: none; }
-.ruptura-mapa-abrir { margin-top: 4px; }
+.ruptura-mapa-abrir { flex: 1 1 100%; width: 100%; white-space: nowrap; }
 .ruptura-mapa-root { --rptm-local: #6fcf97; }
 .ruptura-mapa svg .local rect { fill: var(--rptm-local); stroke: #0d2016; stroke-width: 2; }
 .ruptura-mapa svg .local text { fill: #bff0d2; font-weight: bold; }

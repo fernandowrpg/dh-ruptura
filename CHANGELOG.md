@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.2
+
+- Mapa de NPCs: o botão no diretório de Atores ocupa uma linha inteira, sem quebrar o texto nem apertar os botões vizinhos.
+
 ## 0.13.1
 
 - Mapa de NPCs: só as fichas de aliados (tipo `companion`) viram NPCs; os baús (`party`) saem do mapa. A configuração **Tipos de ficha que viram NPC no mapa** escolhe outros tipos. O campo da ficha mostrado no painel começa vazio, porque a ficha de aliado não tem descrição.
