@@ -11,9 +11,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 /* ---------------- Dados ---------------- */
 
 function npcsVisiveis(user) {
-  const incluirPJs = game.settings.get(MOD, "mapaIncluirPersonagens");
+  const tipos = new Set(game.settings.get(MOD, "mapaTiposNpc").split(",").map((t) => t.trim()).filter(Boolean));
   return game.actors
-    .filter((a) => (incluirPJs || a.type !== "character") && a.testUserPermission(user, "LIMITED"))
+    .filter((a) => tipos.has(a.type) && a.testUserPermission(user, "LIMITED"))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -565,20 +565,20 @@ const rerender = foundry.utils.debounce(() => { if (app?.rendered) app.render();
 
 export function registerNpcMap() {
 Hooks.once("init", () => {
-  game.settings.register(MOD, "mapaIncluirPersonagens", {
-    name: "Incluir personagens de jogadores",
-    hint: "Se marcado, atores do tipo personagem também aparecem como nós do mapa.",
+  game.settings.register(MOD, "mapaTiposNpc", {
+    name: "Tipos de ficha que viram NPC no mapa",
+    hint: "Tipos de ator, separados por vírgula. Padrão: companion (os aliados). Outros: adversary, character, environment. Baús (party) ficam de fora.",
     scope: "world",
     config: true,
-    type: Boolean,
-    default: false,
+    type: String,
+    default: "companion",
     onChange: () => rerender()
   });
 
   game.settings.register(MOD, "mapaCampoFicha", {
     name: "Campo da ficha mostrado no mapa",
     hint: "Caminho do dado do ator exibido no painel do NPC (ex.: system.description). Deixe vazio para não mostrar. Dica: no console, rode game.actors.getName(\"Nome\").system para descobrir os caminhos.",
-    scope: "world", config: true, type: String, default: "system.description",
+    scope: "world", config: true, type: String, default: "",
     onChange: () => rerender()
   });
   game.settings.register(MOD, "mapaRotuloCampo", {

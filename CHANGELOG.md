@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1
+
+- Mapa de NPCs: só as fichas de aliados (tipo `companion`) viram NPCs; os baús (`party`) saem do mapa. A configuração **Tipos de ficha que viram NPC no mapa** escolhe outros tipos. O campo da ficha mostrado no painel começa vazio, porque a ficha de aliado não tem descrição.
+
 ## 0.13.0
 
 - **Mapa de NPCs:** cada jogador faz as próprias notas e locais e os liga aos NPCs que pode ver (permissão Limitada ou maior), num mapa mental no estilo do grafo do Obsidian, nas cores do andar. Botão nos controles de token, no diretório de Atores e no menu de contexto do ator. O mestre escolhe o campo da ficha mostrado e pode ver o mapa de qualquer jogador. API `npcMap` para macros.
