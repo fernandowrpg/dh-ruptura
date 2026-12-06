@@ -8,7 +8,7 @@ window.ESFERA = {
     {n: 2, nome: "Aranhas", amarra: "Teia", boss: "Anansi", nivel: "2–3", arco: 1, status: "concluido"},
     {n: 3, nome: "O Cofre que Mente", amarra: "Folia", boss: "Caixa de Batalha", nivel: "3", arco: 1, status: "a-fazer", pagina: "../andar-3/"},
     {n: 4, nome: "A Galeria das Lembranças", amarra: "Aflição", boss: "Espírito do Orgulho + Espírito da Ira", nivel: "3 → 4", arco: 1, status: "a-fazer", pagina: "../andar-4/"},
-    {n: 5, nome: "O Tabuleiro do Olho", amarra: "Pavor", boss: "Senhor das Masmorras → Tirano Místico", nivel: "4", arco: 1, status: "a-fazer"},
+    {n: 5, nome: "O Tabuleiro do Olho", amarra: "Pavor", boss: "Senhor das Masmorras → Tirano Místico", nivel: "4", arco: 1, status: "a-fazer", pagina: "../andar-5/"},
     {n: 6, nome: "A Cisterna da Vontade", amarra: "Malícia", boss: "Aboleth", nivel: "4 → 5", arco: 1, status: "a-fazer"},
     {n: 7, nome: "A Corte da Noite Eterna", amarra: "Fome", boss: "Vampiro Mestre", nivel: "5", arco: 2, status: "rascunho"},
     {n: 8, nome: "A Caçada sem Lua", amarra: "Instinto", boss: "Loup Garou + Lobisomem Líder", nivel: "5 → 6", arco: 2, status: "rascunho"},

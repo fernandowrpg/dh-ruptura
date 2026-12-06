@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Mapa clicável do andar 5 da Esfera dos Mistérios (Daggerheart): encontros, fichas das ameaças e mapas da Czepeku.">
+<title>O Tabuleiro do Olho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Spline+Sans+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: mapa do andar à esquerda (fixo ao rolar), ficha do nó à direita; empilha no celular. Mesmo esqueleto do andar 3, com a paleta laranja-vazio do Tabuleiro (tema Sombria, variante "tabuleiro"). */
+:root{
+  --bg:#0e0a12;
+  --panel:#17111d;
+  --panel-2:#21182a;
+  --line:#4a3656;
+  --fg:#f1e9f2;
+  --muted:#c3b4c9;
+  --accent:#ff8a4f;
+  --relic:#f5e1a8;
+  --combat:#b0574a;
+  --elite:#d0485a;
+  --event:#6f8fb8;
+  --treasure:#c9a640;
+  --rest:#e07a2e;
+  --boss:#a33a5c;
+  --font-display:"IM Fell English SC", "Palatino Linotype", Georgia, serif;
+  --font-body:"Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono:"Spline Sans Mono", ui-monospace, Consolas, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{
+  background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.5;
+  background-image:repeating-conic-gradient(rgba(255,138,79,.035) 0 25%, transparent 0 50%);background-size:56px 56px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:24px 48px;
+}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,.node:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:0;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--font-mono);font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--fg);background:var(--panel)}
+.layout{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
+.mapcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px;position:sticky;top:max(12px, env(safe-area-inset-top, 0px))}
+@media (max-width:820px){.mapcard{position:static}}
+.mapcard h2,.detail h2,.all h2{font-family:var(--font-display);font-weight:400;font-size:20px;margin:0}
+svg{width:100%;height:auto;display:block}
+.edge{stroke:var(--line);stroke-width:1.6;stroke-dasharray:4 4;fill:none;transition:stroke .2s}
+.edge.on{stroke:var(--accent);stroke-width:2.4;stroke-dasharray:none}
+.rowlabel{fill:var(--muted);font-family:var(--font-mono);font-size:10px}
+.node{cursor:pointer}
+.node circle.body{stroke-width:2;transition:transform .15s}
+.node text{font-family:var(--font-display);font-size:14px;fill:var(--fg);pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.node:hover circle.body{stroke:var(--fg)}
+.node .ring{fill:none;stroke:var(--accent);stroke-width:2.5;opacity:0}
+.node.sel .ring{opacity:1}
+.node.dim{opacity:.35}
+.paths{display:flex;flex-wrap:wrap;gap:8px}
+.paths button{font:inherit;font-size:14px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+.paths button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.pathnote{font-size:14px;color:var(--muted);margin:0;min-height:2.6em}
+.legend{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.detail{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:16px;min-width:0}
+.dhead{display:grid;gap:6px}
+.badge{justify-self:start;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:4px;color:var(--bg);font-weight:500}
+.dtitle{font-family:var(--font-display);font-size:30px;line-height:1.1;margin:0;text-wrap:balance}
+.meta{font-family:var(--font-mono);font-size:13px;color:var(--muted)}
+.block{display:grid;gap:8px}
+.block h3{margin:0;font-size:12px;font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.comp{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.comp li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.comp li span:last-child{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.comp li.total{border-bottom:none;font-weight:700}
+.comp li.total span:last-child{color:var(--accent)}
+.prose{margin:0;max-width:68ch}
+.notes{margin:0;padding-left:1.1em;display:grid;gap:4px;max-width:68ch}
+.envbox{border-left:3px solid var(--event);padding:8px 12px;background:var(--panel-2);border-radius:0 8px 8px 0;display:grid;gap:8px}
+.envbox h3{color:var(--accent)}
+.envhead{display:grid;gap:2px}
+.envhead b{font-family:var(--font-display);font-weight:400;font-size:19px}
+.envbox .abil{padding:0}
+.envmark{fill:var(--accent);stroke:var(--bg);stroke-width:1.5;pointer-events:none}
+.memento{border-left:3px solid var(--relic);padding:8px 12px;background:var(--panel-2);border-radius:0 8px 8px 0;display:grid;gap:8px}
+.memento h3{color:var(--relic)}
+.maps{display:grid;gap:8px}
+.mapref{display:grid;gap:2px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.mapref .k{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mapref a{font-weight:700;text-decoration:none}
+.mapref a:hover{text-decoration:underline}
+.mapref .v{font-size:14px;color:var(--fg)}
+.foot{font-size:13px;color:var(--muted)}
+.all{display:grid;gap:10px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;background:var(--panel)}
+#rows tr{cursor:pointer}
+#rows tr:hover,#rows tr.sel{background:var(--panel-2)}
+td.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.threats{display:grid;gap:8px}
+.threat{background:var(--panel-2);border:1px solid var(--line);border-radius:8px}
+.threat summary{cursor:pointer;padding:10px 12px;display:grid;gap:4px;list-style:none}
+.threat summary::-webkit-details-marker{display:none}
+.threat summary .tn{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.threat summary .tn b{font-family:var(--font-display);font-weight:400;font-size:19px}
+.threat summary .tn i{font-style:normal;font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.statline{display:flex;flex-wrap:wrap;gap:6px}
+.stat{font-family:var(--font-mono);font-size:12px;font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:4px;padding:2px 7px;background:var(--panel)}
+.stat em{font-style:normal;color:var(--muted);margin-right:4px}
+.atk{font-size:14px;color:var(--fg)}
+.threat summary .more{font-size:12px;color:var(--accent)}
+.threat[open] summary .more{display:none}
+.abil{list-style:none;margin:0;padding:0 12px 12px;display:grid;gap:8px}
+.abil li{font-size:15px;max-width:68ch}
+.abil b{color:var(--fg)}
+.tag{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-left:4px}
+.tag.fear{color:var(--elite)}
+.tag.free{color:var(--treasure)}
+.envgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.envcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:12px;align-content:start;min-width:0}
+.envcard h3{font-family:var(--font-display);font-weight:400;font-size:19px;margin:0}
+.envlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.envlist li{font-size:15px;max-width:68ch}
+.visions{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.visions li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:baseline;font-size:15px}
+.visions .die{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--accent);text-align:right}
+.visions small{display:block;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+:root{--shop:#3fa37a;--event:#8a6fb8}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Esfera dos Mistérios · Andar 5 · Pavor</div>
+    <h1>O Tabuleiro do Olho</h1>
+    <p class="sub">Clique em um nó do mapa para ver o encontro, a composição em Pontos de Batalha, as fichas das ameaças, o mapa da Czepeku e a cena do Foundry.</p>
+    <div class="chips">
+      <span class="chip">Nível 4 · 2º patamar</span>
+      <span class="chip">4 PJs · 14 PB por encontro</span>
+      <span class="chip">Pressão da Esfera: Olhar do Vazio (ciclo 4)</span>
+      <span class="chip">Descanso longo na entrada · tesouro na linha 3</span>
+      <span class="chip">Spire Map: seed ANDAR-5-TABULEIRO-182</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="mapcard" aria-label="Mapa do andar">
+      <h2>Mapa do andar</h2>
+      <svg id="map" viewBox="0 0 320 400" role="group" aria-label="Nós do mapa do andar 5"></svg>
+      <div class="paths" role="group" aria-label="Destacar caminho">
+        <button type="button" data-path="a" aria-pressed="false">Esquerda</button>
+        <button type="button" data-path="b" aria-pressed="false">Fossa</button>
+        <button type="button" data-path="c" aria-pressed="false">Buraco Negro</button>
+        <button type="button" data-path="d" aria-pressed="false">Direita</button>
+      </div>
+      <p class="pathnote" id="pathnote">Escolha um caminho para destacá-lo no mapa.</p>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--rest)"></i>R repouso</span>
+        <span><i class="dot" style="background:var(--combat)"></i>M combate</span>
+        <span><i class="dot" style="background:var(--elite)"></i>E elite</span>
+        <span><i class="dot" style="background:var(--event)"></i>? mistério</span>
+        <span><i class="dot" style="background:var(--shop)"></i>$ loja</span>
+        <span><i class="dot" style="background:var(--treasure)"></i>T tesouro</span>
+        <span><i class="dot" style="background:var(--boss)"></i>B boss</span>
+        <span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 L11 6 L6 11 L1 6 Z" class="envmark"/></svg>com ambiente</span>
+      </div>
+      <p class="foot">? é um mistério: pode virar qualquer tipo de nó, menos boss. Estrutura fixa da Esfera: linha 1 descanso (o único do andar), linha 3 tesouro e o boss no topo. No máximo uma elite por linha. Cada nó já está ligado à sua cena no Spire Map do Foundry (pasta QUINTO ANDAR): depois da votação, ative o nó e a cena abre.</p>
+    </section>
+
+    <section class="detail" id="detail" aria-live="polite"></section>
+  </div>
+
+  <section class="all">
+    <h2>Todos os nós</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Linha</th><th>Nó</th><th>Encontro</th><th>PB</th><th>Mapa</th><th>Variante</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="foot">¹ adversário de 1º patamar (+1 PB no orçamento) · ³ 3º patamar (−1 PB). Fontes: Crias do Vazio e Otyugh (BdM p.90–92), Nótico (BdM p.90), Tiranos (BdM p.104–106). As fichas estão na pasta de atores QUINTO ANDAR, importadas pela Forja de Antagonistas. Reserva: N4 · Casa dos Atiradores (cena pronta, fora do mapa).</p>
+  </section>
+
+  <section class="all" aria-label="Ambiente e Pressão da Esfera">
+    <h2>O tabuleiro</h2>
+    <div class="envgrid">
+      <div class="envcard">
+        <h3>Ambiente: O Tabuleiro</h3>
+        <div class="meta">Customizado · 2º patamar · Dificuldade 15</div>
+        <ul class="envlist">
+          <li><b>Casas Marcadas</b><span class="tag">passiva</span> — cada sala é uma casa do tabuleiro, com uma regra do Senhor das Masmorras (tabela ao lado). Leia a regra quando o grupo entrar. Quem quebrar a regra marca 1 PF (2 PF se Halloran estiver na cena).</li>
+          <li><b>Pressão da Esfera — Olhar do Vazio</b><span class="tag">regra da casa</span> — contagem padrão, ciclo 4, desce a cada teste de qualquer PJ. Ao zerar, todo PJ distante de qualquer cria do Vazio faz reação de Instinto 14 ou fica <b>Aterrorizado</b> até ser posto em foco.</li>
+          <li><b>Aterrorizado</b><span class="tag">regra da casa</span> — é o que as crias caçam: <i>Sangrar os Aterrorizados</i> (Armígero), <i>Terror Esmagador</i> (Brutamonte) e <i>Corromper os Aterrorizados</i> (Oráculo) só funcionam contra quem está Aterrorizado. O andar fica perigoso mesmo com pouco Medo.</li>
+          <li><b>Marcadores do Vazio</b><span class="tag">perigo letal</span> — o Oráculo dá 1 marcador a quem falhar contra ele. Com 3 marcadores, o PJ faz movimento de morte. Mostre os marcadores na mesa.</li>
+          <li><b>Guarde 2 Medo</b><span class="tag fear">2 Medo</span> — para o boss: 1 para Não Estrague a Brincadeira (a transformação) e 1 para o Raio Desintegrador.</li>
+        </ul>
+      </div>
+      <div class="envcard">
+        <h3>Casas Marcadas (1d6)</h3>
+        <div class="meta">A regra do Senhor para a sala. Role ou escolha ao entrar.</div>
+        <ol class="visions" id="visions"></ol>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CZ = "https://www.czepeku.com/fantasy/";
+const TYPES = {
+  R:{name:"Repouso", color:"var(--rest)"},
+  M:{name:"Combate", color:"var(--combat)"},
+  E:{name:"Elite", color:"var(--elite)"},
+  Q:{name:"Evento", color:"var(--event)", letter:"?"},
+  S:{name:"Loja", color:"var(--shop)", letter:"$"},
+  T:{name:"Tesouro", color:"var(--treasure)"},
+  B:{name:"Boss", color:"var(--boss)"}
+};
+const TOP = 6;
+const Y = {1:360, 2:298, 3:236, 4:174, 5:112, 6:46};
+const X = c => 40 + c*60;
+const entryBody = "Depois da Galeria, a escada desce para uma sala de jogos. Uma mesa enorme com um tabuleiro de casas pretas e roxas, peças de osso e um olho pintado no centro. Quando o grupo pisa na primeira casa, o chão vira tabuleiro e a sala, a primeira jogada.";
+const entryNotes = [
+  "Descanso longo de entrada: o mestre recebe 1d4 + nº de PJs Medo. É o único nó de descanso do andar; daqui em diante, só descansos curtos entre as cenas.",
+  "Ative a Pressão da Esfera — Olhar do Vazio: contagem padrão, ciclo 4. Ao zerar, todo PJ distante de qualquer cria do Vazio faz reação de Instinto 14 ou fica Aterrorizado até ser posto em foco.",
+  "Explique as Casas Marcadas na primeira sala com combate. A partir daí, role a regra de cada sala na tabela do fim da página.",
+  "Guarde 2 Medo para o boss (transformação e Raio Desintegrador)."
+];
+const N = [
+  {id:"f1c0",type:"R",row:1,col:0,pos:"esquerda",title:"A Noite de Jogo",body:entryBody,notes:entryNotes,
+    maps:[{k:"Cena",name:"War Room Interior",url:CZ+"maps/war-room-interior",v:"06a Game Night",fv:"Entrada · A Noite de Jogo"}]},
+  {id:"f1c1",type:"R",row:1,col:1,pos:"centro-esquerda",title:"O Portão do Vazio",body:entryBody,notes:entryNotes,
+    maps:[{k:"Cena",name:"Forbidden Gates",url:CZ+"maps/forbidden-gates",v:"19a Void Gate",fv:"Entrada · O Portão do Vazio"}]},
+  {id:"f1c2",type:"R",row:1,col:2,pos:"centro",title:"O Conjunto das Torres",body:entryBody,notes:entryNotes,
+    maps:[{k:"Cena",name:"War Room Interior",url:CZ+"maps/war-room-interior",v:"09a Rook Set",fv:"Entrada · O Conjunto das Torres"}]},
+
+  {id:"f2c0",type:"M",row:2,col:0,pos:"esquerda",code:"N1",title:"Patrulha Ilógica",
+    comp:[["3 Armígeros do Vazio",6],["Maculado do Vazio",2],["Espreitador do Vazio",2],["Oráculo do Vazio",1],["12 Lacaios do Vazio",3]],total:"14",
+    body:"Um labirinto de bismuto que muda a cada passo. A patrulha anda em padrões que não fazem sentido, como peças movidas por alguém que não entende as regras.",
+    notes:["Primeira luta com o Aterrorizado: o Oráculo e os Armígeros só brilham contra quem já falhou no Olhar do Vazio.","Lacaio (6): cada 6 de dano num lacaio derruba mais um. Áreas limpam a mesa.","O Espreitador some (Sumir da Realidade) e volta com vantagem: 2d10+4 mág."],
+    maps:[{k:"Mapa",name:"Bismuth Labyrinth",url:CZ+"maps/bismuth-labyrinth",v:"03a Boon of Deceit",fv:"N1 · Patrulha Ilógica"}]},
+  {id:"f2c1",type:"Q",reveal:"Loja",row:2,col:1,pos:"centro-esquerda (hub)",title:"A Banca do Árbitro",
+    body:"O mistério se revela uma banca de mercado negro montada entre duas casas do tabuleiro. Atrás dela, um dracônico velho de escamas douradas, cabelo branco e chifres, fuma um cachimbo de osso. É Halloran, o Árbitro do Tabuleiro: ele não joga, só garante que todo mundo siga as regras.",
+    npc:{name:"Halloran, o Árbitro do Tabuleiro",who:"Suporte · 2º patamar · ficha no Foundry (NPCs)",
+      lines:["Fala devagar, entre baforadas. Chama os PJs de \"jogadores\" e o Senhor de \"o outro lado da mesa\".","Árbitro da Mesa: enquanto ele está na cena, quebrar a regra da sala custa 2 PF.","Aposta (uma vez por cena): o PJ arrisca 1 Esperança num teste de Presença 14. Sucesso: uma pista sobre o próximo desafio do Senhor, ou um item da banca pela metade do preço. Falha: o mestre ganha 1 Medo."],
+      gm:"Só o mestre sabe: fora da Esfera, Halloran é Laotou, da Biblioteca Labradorita. Ele não lembra de nada. Se um PJ do Terrário o reconhecer, ele só franze a testa e diz que \"já viu muitos jogadores\"."},
+    notes:["Vende os consumíveis do andar: Círculo do Vazio, Orbe Cegante (LB p.133) e Poção de Vida.","Item permanente à venda: Espada conjuradora (LB p.117, Versátil).","Halloran volta no Buraco Negro e no boss, como árbitro da Partida."],
+    maps:[{k:"Mapa",name:"Black Market Streets",url:CZ+"maps/black-market-streets",v:"03a Dark",fv:"Loja · A Banca do Árbitro"}]},
+  {id:"f2c3",type:"S",row:2,col:3,pos:"direita",title:"O Bazar das Peças",
+    body:"Uma loja que surge do nada no meio de uma casa vazia. Nas prateleiras, peças de jogo de todos os tamanhos. Algumas ainda piscam.",
+    notes:["Vende os consumíveis do andar: Poção de Vida e Orbe Cegante.","Item permanente à venda: Alabarda de aço (LB p.116, Aversão).","Uma peça de osso com um olho pintado custa 1 Esperança em vez de ouro. Quem comprar, uma vez no andar, pode zerar o próprio Aterrorizado."],
+    maps:[{k:"Mapa",name:"Magic Popup Shop",url:CZ+"maps/magic-popup-shop",v:"05a Dark",fv:"Loja · O Bazar das Peças"}]},
+
+  {id:"f3c1",type:"T",row:3,col:1,pos:"esquerda",title:"O Ouro do Olho",
+    body:"O covil do olho de muitos olhos, empilhado de ouro. Cada moeda tem um olho cunhado. Alguns estão abertos.",
+    loot:["Arco Fio-de-cabelo (LB p.116, Confiável)","Amuleto do Desaparecimento (LB p.130)"],
+    notes:["Os olhos do andar 3 eram dele: quem esteve no Cofre reconhece o desenho das moedas."],
+    maps:[{k:"Mapa",name:"Lair of the Many Eyed God",url:CZ+"maps/lair-of-the-many-eyed-god",v:"06b Gold",fv:"Tesouro · O Ouro do Olho"}]},
+  {id:"f3c2",type:"T",row:3,col:2,pos:"centro",title:"A Câmara do Cofre",
+    body:"Um tesouro de tecnologia antiga, com prateleiras de metal frio e luzes que não vêm de lugar nenhum. Parece de outro tempo, como se alguém tivesse guardado aqui o que restou de um mundo.",
+    loot:["Peitoral de Placas de Pau-Ferro (LB p.126, Reforços)","Arquivo Infausto (LB p.130)"],
+    notes:["Ponto de encontro dos caminhos do centro: daqui o grupo escolhe entre a Fossa (elite) e o Buraco Negro."],
+    maps:[{k:"Mapa",name:"Ancient Tech Treasury",url:CZ+"maps/ancient-tech-treasury",v:"05a Dark",fv:"Tesouro · A Câmara do Cofre"}]},
+  {id:"f3c3",type:"T",row:3,col:3,pos:"direita",title:"O Baú no Abismo",
+    body:"Uma queda sem fundo e, numa saliência, um baú de pedra natural. Quem olhar para baixo por tempo demais sente o tabuleiro inteiro olhando de volta.",
+    loot:["Foice de guerra (LB p.116, Confiável)","Armadura Graciosa de Tyris (LB p.126, Furtividade)","Familiar: Sombrouriço (BdM p.139)"],
+    notes:["Alcançar o baú: Agilidade 13. Falha: marque 1 PF e desça 1 na contagem do Olhar do Vazio."],
+    maps:[{k:"Mapa",name:"Abyssal Fall",url:CZ+"maps/abyssal-fall",v:"08b Zone 2 Natural Chest",fv:"Tesouro · O Baú no Abismo"}]},
+
+  {id:"f4c1",type:"M",row:4,col:1,pos:"esquerda",code:"N2",title:"Ninho do Otyugh",
+    comp:[["Otyugh",4],["2 Armígeros do Vazio",4],["Espectador",2],["8 Lacaios do Vazio",2],["Maculado do Vazio",2]],total:"14",
+    body:"Túneis de esgoto com água até o joelho. Algo se mexe embaixo do lixo, e uma voz que parece de um amigo chama pelo nome de um PJ.",
+    notes:["Manipular os Sentidos (1 PF): quem chega a alcance distante faz Instinto ou anda até ficar muito próximo do Otyugh.","Se Enterrar: ele some no lixo e volta com vantagem, e Tentáculos Imprevisíveis viram 2d12+3.","O Espectador segura de longe com Raio Congelante (Imobilizado)."],
+    maps:[{k:"Mapa",name:"Sewer Tunnels",url:CZ+"maps/sewer-tunnels",v:"05a Dark",fv:"N2 · Ninho do Otyugh"}]},
+  {id:"f4c2",type:"E",row:4,col:2,pos:"centro",code:"E1",title:"A Fossa",
+    comp:[["Otyugh",4],["2 Espreitadores do Vazio",4],["Maculado do Vazio",2],["Oráculo do Vazio",1],["Armígero do Vazio",2],["12 Lacaios do Vazio",3]],total:"16",
+    body:"O esgoto desemboca num poço de lodo tóxico. O Otyugh é o dono da casa, e as crias do Vazio são as peças que ele empurra para dentro.",
+    notes:["Elite de desgaste: o lodo tóxico é a regra da casa. Quem terminar o turno dentro dele marca 1 PF.","Os dois Espreitadores somem e voltam com vantagem. Junto com o Otyugh enterrado, o grupo nunca sabe de onde vem o golpe.","O Oráculo transforma Aterrorizados em Marcadores do Vazio. Três marcadores = movimento de morte."],
+    maps:[{k:"Mapa",name:"Sewer Tunnels",url:CZ+"maps/sewer-tunnels",v:"16a Toxic",fv:"E1 · A Fossa"}]},
+  {id:"f4c3",type:"Q",reveal:"Evento",row:4,col:3,pos:"centro-direita",title:"O Buraco Negro",
+    body:"O mistério se revela uma casa que não existe: um pedaço do plano astral, com um buraco negro no centro, puxando tudo devagar. Halloran está sentado na beira, fumando, como quem espera um ônibus.",
+    clue:{h1:"O medo do nada",
+      intro:"Esta é a casa do Pavor. O buraco negro é o nada que o Demiurgo teme depois da imortalidade.",
+      h2:"O que o grupo encontra",
+      items:[
+        "Atravessar: contagem de progresso (4), teste em grupo de Força ou Agilidade 14 a cada passo. Cada falha puxa um PJ para perto do buraco: ele marca 1 PF ou desce 1 no Olhar do Vazio.",
+        "Halloran oferece a Aposta: se o PJ ganhar, ele conta qual é o primeiro desafio da Partida.",
+        "Boiando na borda do buraco, uma prancheta com o logo da Organização: \"Simulação de término: resultado inconclusivo. Recomenda-se repetir.\"",
+        "Quem olhar para dentro do buraco ouve a própria voz contando até sete, devagar."],
+      gm:"Só o mestre sabe: o \"contar até sete\" é a contagem de Jogos Mortais do boss. Não explique; deixe o grupo ligar as coisas na Partida."},
+    notes:["Sem combate.","Se o grupo terminar a travessia sem nenhuma falha, recupera 1 Esperança cada um."],
+    maps:[{k:"Mapa",name:"Astral Plane",url:CZ+"maps/astral-plane",v:"03d Black Hole",fv:"Evento · O Buraco Negro"}]},
+  {id:"f4c4",type:"M",row:4,col:4,pos:"direita",code:"N3",title:"Tabuleiro Vivo",
+    comp:[["Nótico¹",5],["2 Espectadores",4],["2 Armígeros do Vazio",4],["8 Olhos solitários¹",2]],total:"15 (14+1)",
+    body:"Uma arena de torneio mágico às escuras. As casas acendem quando alguém pisa nelas, e um Nótico encolhido no centro observa cada jogada.",
+    notes:["Olhar Revelador (1 PF): quando um PJ age por algo do próprio passado, faz Conhecimento ou é tomado por visões distorcidas e fica Vulnerável. Bom gancho de Ruptura: as visões podem mostrar a vida fora da Esfera.","Olhar Apodrecedor (1 PF): pune ataques e testes de Conhecimento próximos.","Os Olhos solitários são Lacaio (3) e atacam em grupo de longe."],
+    maps:[{k:"Mapa",name:"Magical Tournament Arena",url:CZ+"maps/magical-tournament-arena",v:"07a Dark",fv:"N3 · Tabuleiro Vivo"}]},
+
+  {id:"f5c2",type:"S",row:5,col:2,pos:"esquerda",title:"A Loja que Some",
+    body:"A mesma loja do Bazar, agora no meio de um feitiço que deu errado. Ela pisca e muda de lugar a cada poucos minutos. Quem não comprar rápido perde a vez.",
+    notes:["Vende Poção de Vida e Círculo do Vazio (LB p.133).","Itens permanentes à venda (um por visita): Amuleto do Desaparecimento (LB p.130) ou Alabarda de aço (LB p.116).","Cada PJ tem tempo para uma compra só. Uma segunda compra pede Agilidade 13 para alcançar a loja antes de ela sumir."],
+    maps:[{k:"Mapa",name:"Magic Popup Shop",url:CZ+"maps/magic-popup-shop",v:"07a Errant Spell",fv:"Loja · A Loja que Some"}]},
+  {id:"f5c3",type:"M",row:5,col:3,pos:"centro",code:"N5",title:"Os Peões",
+    comp:[["Brutamonte do Vazio",4],["2 Armígeros do Vazio",4],["12 Lacaios do Vazio",3],["Oráculo do Vazio",1],["Espreitador do Vazio",2]],total:"14",
+    body:"Uma batalha em equipes na arena. Os lacaios avançam em fila, uma casa por vez, como peões. O Brutamonte é a torre.",
+    notes:["Proteção do Vazio: o Brutamonte resiste a dano mágico. Terror Esmagador (1 PF) faz 2d12+3 contra Aterrorizados.","Regra sugerida da sala: os lacaios só andam para a frente. Quem os empurrar para trás quebra a regra.","Depois desta luta, deixe o grupo fazer um descanso curto antes da Partida."],
+    maps:[{k:"Mapa",name:"Magical Tournament Arena",url:CZ+"maps/magical-tournament-arena",v:"18a Team Battle",fv:"N5 · Os Peões"}]},
+  {id:"f5c4",type:"E",row:5,col:4,pos:"direita",code:"E2",title:"Sala do Comando",
+    comp:[["Olho comandante¹",3],["2 Espectadores",4],["Brutamonte do Vazio",4],["Maculado do Vazio",2],["Espreitador do Vazio",2],["8 Olhos solitários¹",2]],total:"17 (14+2+1)",
+    body:"Uma igreja que flutua no Vazio. No altar, o Olho comandante dá ordens às peças. Pelas janelas, só o nada.",
+    notes:["Derrube o comandante primeiro: Sinal de Ataque (1 Medo) põe 1d4 aliados em foco.","Raio Paralisante (1 PF) do comandante e Raio Congelante dos Espectadores imobilizam. O Maculado acerta todos de longe com Expansão do Vazio (1 PF).","As duas rotas da direita chegam aqui. Depois desta luta, deixe o grupo fazer um descanso curto antes da Partida."],
+    maps:[{k:"Mapa",name:"Eldritch Church",url:CZ+"maps/eldritch-church",v:"In The Void",fv:"E2 · Sala do Comando"}]},
+
+  {id:"f6c2",type:"B",row:6,col:2,pos:"topo",code:"Boss",title:"A Partida",
+    comp:[["Senhor das Masmorras → Tirano Místico³",5],["Brutamonte do Vazio",4],["Maculado do Vazio",2],["Espreitador do Vazio",2],["8 Lacaios do Vazio",2]],total:"15 (14+2−1)",
+    body:"Uma arena de torneio com uma gaiola de feitiços no centro. Do outro lado da mesa, um olho enorme e sorridente: o Senhor das Masmorras. \"Vamos jogar?\" Halloran se senta entre os dois lados, o árbitro da Partida.",
+    notes:["Dois caminhos. Jogar o jogo: Jogos Mortais é uma contagem de 7 desafios (uma casa do tabuleiro cada). Cada desafio é uma proeza perigosa com testes; falhar tem consequência (dano, perder item). Ao zerar, o Senhor vai embora satisfeito e entrega a recompensa.","Quebrar o jogo: o Senhor é frágil (Dificuldade 17 · 15/27 · 4 PV). Quando ele marca o último PV, gaste 1 Medo (Não Estrague a Brincadeira) e troque pelo Tirano Místico, que entra em foco na hora (cena Boss · O Tirano Desperta, se quiser trocar de mapa).","Tirano Místico: entra com 4 PV marcados e Dificuldade 16 (ajuste para nível 4). Brincar com as Vítimas é uma contagem de 7 que desce a cada ataque dos PJs. Ao zerar, libera o Raio Desintegrador (1 Medo): quem for atingido faz movimento de morte. Deixe a contagem à vista da mesa.","No caminho 1, as crias são as peças dos desafios. No caminho 2, elas lutam.","Halloran não luta. Se alguém atacar fora da vez, ele usa Não Toque nas Peças a favor de quem foi atacado, de qualquer lado.","A runa Nhaldrim (Sigilo do Pavor) está num baú no mapa do boss, ligada ao diário na pasta RUNAS. Revele aos jogadores quando a Partida acabar."],
+    loot:["Se o jogo for vencido: Anel da Vontade de Ferro (LB p.131, cancela um gasto de Medo)","Se o Tirano morrer: Círculo do Vazio + uma arma da lista do andar","Sigilo do Pavor (runa Nhaldrim)"],
+    maps:[{k:"Mapa",name:"Magical Tournament Arena",url:CZ+"maps/magical-tournament-arena",v:"16a Spell Cage Match",fv:"Boss · A Partida"},{k:"Tirano",name:"Lair of the Many Eyed God",url:CZ+"maps/lair-of-the-many-eyed-god",v:"08a Eye Rays",fv:"Boss · O Tirano Desperta"},{k:"Alternativa",name:"Lair of the Many Eyed God",url:CZ+"maps/lair-of-the-many-eyed-god",v:"04c Suspicious",fv:"Boss · O Senhor Observa"}]}
+];
+const E = [["f1c0","f2c0"],["f1c0","f2c1"],["f1c1","f2c1"],["f1c2","f2c3"],
+  ["f2c0","f3c1"],["f2c1","f3c2"],["f2c3","f3c3"],
+  ["f3c1","f4c1"],["f3c2","f4c2"],["f3c2","f4c3"],["f3c3","f4c4"],
+  ["f4c1","f5c2"],["f4c2","f5c3"],["f4c3","f5c4"],["f4c4","f5c4"],
+  ["f5c2","f6c2"],["f5c3","f6c2"],["f5c4","f6c2"]];
+const PATHS = {
+  a:{nodes:["f1c0","f2c0","f3c1","f4c1","f5c2","f6c2"],note:"Esquerda: Patrulha Ilógica, o Ouro do Olho, o Ninho do Otyugh e a Loja que Some. Dois combates normais e a última loja logo antes do boss. O caminho mais leve."},
+  b:{nodes:["f1c1","f2c1","f3c2","f4c2","f5c3","f6c2"],note:"Fossa: a Banca do Árbitro (loja de Halloran), a Câmara do Cofre, a Fossa (elite) e os Peões. O caminho mais duro: elite seguida de combate. Também dá para começar pela Noite de Jogo."},
+  c:{nodes:["f1c1","f2c1","f3c2","f4c3","f5c4","f6c2"],note:"Buraco Negro: a Banca do Árbitro, a Câmara do Cofre, o Buraco Negro (evento, pista do boss) e a Sala do Comando (elite). Quem vem por aqui chega à Partida sabendo o primeiro desafio."},
+  d:{nodes:["f1c2","f2c3","f3c3","f4c4","f5c4","f6c2"],note:"Direita: o Bazar das Peças, o Baú no Abismo, o Tabuleiro Vivo (Nótico) e a Sala do Comando (elite). O caminho com o gancho de Ruptura do Nótico."}
+};
+const VISIONS = [
+  ["Sem magia. Quem conjurar um feitiço quebra a regra.","Boa contra grupos de conjuradores; as crias usam dano mágico mesmo assim."],
+  ["Só com cobertura. Quem atacar fora de cobertura quebra a regra.","Combina com os Maculados e Espectadores, que atiram de longe."],
+  ["Ninguém recua. Quem se afastar de um inimigo próximo quebra a regra.","Deixa o Otyugh e o Brutamonte mais perigosos."],
+  ["Uma peça por vez. Só um PJ pode se mover por rodada de foco dos jogadores.","Use em salas com lacaios em fila."],
+  ["Em silêncio. Quem falar em voz alta (o jogador, na mesa) quebra a regra.","Leve e divertida; ótima para a entrada ou o Bazar."],
+  ["Olhos abertos. Quem fechar os olhos, se esconder ou ficar Escondido quebra a regra.","Vale também para as crias: o Espreitador não pode usar Sumir da Realidade."]
+];
+// Fichas resumidas (texto das habilidades parafraseado; confira o livro na página indicada).
+// tag: "medo" = custa 1 Medo · "medo2" = custa 2 Medo · "pf" = custa Fadiga · "grátis" = sem custo
+const IMP = ["Impulso","reação","Quando acerta um PJ, você recebe 1 Medo."];
+const SALTO = ["Saltar pelo Vazio","pf","Reação, antes ou depois de um ataque padrão: marque 1 PF para se teleportar até um ponto distante."];
+const VOA = ["Voador","passiva","Em voo, a Dificuldade sobe +1."];
+const TENT = d => ["Tentáculos","pf",`Reação: quando um PJ o acerta em corpo a corpo, marque 1 PF para revidar com ${d} de dano.`];
+const CONG = ["Raio Congelante","pf","Marque 1 PF e ataque um alvo distante. Se acertar, ele faz reação de Força ou fica Imobilizado até passar em Força."];
+const FULM = ["Raio Fulminante","pf","Marque 1 PF e faça um ataque padrão contra um alvo distante. Se acertar, causa dano direto."];
+const GRUPO = ["Ataque em Grupo","medo","Gaste 1 Medo: escolha um alvo e ponha em foco todos os lacaios dessa ficha que estiverem ao alcance. Eles fazem um só ataque e somam o dano."];
+const T = {
+  senhor:{n:"Senhor das Masmorras",role:"Solo · 3º patamar",src:"BdM p.106",dif:17,lim:"15/27",pv:4,pf:3,atq:"+2",atk:"Raio mágico · distante · 3d6+3 mág",exp:"Conhecimento Místico +4",
+    ab:[VOA,
+      ["Jogos Mortais","passiva","Contagem (7), ativada no primeiro foco. Desce a cada desafio que um PJ completar. Cada desafio é uma proeza perigosa num ambiente controlado; falhar tem consequência. Ao zerar, o Senhor vai embora satisfeito e entrega o Anel da Vontade de Ferro e o Sigilo do Pavor."],
+      ["Não Estrague a Brincadeira","medo","Reação, quando marca o último PV: gaste 1 Medo para trocá-lo pelo Tirano Místico, que entra em foco na hora."]]},
+  tirano:{n:"Tirano Místico",role:"Solo · 3º patamar · ajustado",src:"BdM p.105",dif:16,lim:"21/40",pv:"11 (4 já marcados)",pf:6,atq:"+7",atk:"Raio mágico · distante · 3d20 mág",exp:"Conhecimento Místico +4",
+    ab:[["Voador +2","passiva","Em voo, a Dificuldade sobe +2."],
+      ["Brincar com as Vítimas","passiva","Contagem (7), ativada no primeiro foco. Desce sempre que um PJ fizer um teste de ataque. Ao zerar, libera o Raio Desintegrador."],
+      CONG,FULM,
+      ["Raio Desintegrador","medo","Só depois que Brincar com as Vítimas zerar. Gaste 1 Medo e ataque um alvo distante. Se acertar, ele faz movimento de morte."],
+      ["Cauda","pf","Reação: quando um PJ entra em corpo a corpo, marque 1 PF e ataque. Se acertar, 3d8 de dano e o alvo é empurrado para um ponto próximo."],
+      TENT("2d8"),
+      ["Ajuste da Mesa (nível 4)","passiva","Regra da casa: entra com 4 PV marcados e Dificuldade 16. O Raio Desintegrador continua intacto."]]},
+  comandante:{n:"Olho comandante",role:"Líder · 1º patamar",src:"BdM p.104",dif:13,lim:"7/13",pv:5,pf:4,atq:"+2",atk:"Raio mágico · distante · 1d8+5 mág",exp:"Conhecimento Místico +2, Intimidação +2, Intuição +2",
+    ab:[VOA,
+      ["Raio Paralisante","pf","Marque 1 PF: um alvo distante faz reação de Agilidade ou fica Imobilizado até passar em Força."],
+      ["Sinal de Ataque","medo","Gaste 1 Medo: põe 1d4 aliados próximos em foco. Os ataques deles causam metade do dano."],
+      TENT("1d8")]},
+  espectador:{n:"Espectador",role:"Padrão · 2º patamar",src:"BdM p.104",dif:14,lim:"10/19",pv:6,pf:4,atq:"+3",atk:"Raio mágico · distante · 2d8+2 fís",exp:"Conhecimento Místico +3",
+    ab:[VOA,CONG,FULM,TENT("2d8")]},
+  solitario:{n:"Olho solitário",role:"Lacaio · 1º patamar",src:"BdM p.104",dif:11,lim:"—",pv:1,pf:1,atq:"+0",atk:"Raio mágico · distante · 2 mág",exp:"Conhecimento Místico +2",
+    ab:[["Lacaio (3)","passiva","Derrotado com qualquer dano. A cada 3 de dano, outro lacaio ao alcance do mesmo ataque também cai."],GRUPO,TENT("1d4")]},
+  notico:{n:"Nótico",role:"Solo · 1º patamar",src:"BdM p.90",dif:14,lim:"8/15",pv:8,pf:3,atq:"+3",atk:"Garras · corpo a corpo · 1d12+2 mág",exp:"Conhecimento Mágico +2, Visão Aguçada +2",
+    ab:[["Olhar Apodrecedor","pf","Reação: quando um PJ próximo faz ataque ou teste de Conhecimento, marque 1 PF. Ele faz reação: falha sofre 2d8 mág, sucesso sofre metade."],
+      ["Olhar Revelador","pf","Reação: quando um PJ próximo age por algo do próprio passado, marque 1 PF. Ele faz Conhecimento ou é tomado por visões distorcidas e fica Vulnerável."]]},
+  otyugh:{n:"Otyugh",role:"Brutamonte · 2º patamar",src:"BdM p.92",dif:14,lim:"11/23",pv:6,pf:5,atq:"+4",atk:"Tentáculos · muito próximo · 2d10+2 fís",exp:"—",
+    ab:[["Tentáculos Imprevisíveis","passiva","Ataque com vantagem causa 2d12+3 fís em vez do padrão."],
+      ["Se Enterrar","ação","Fica Escondido sob o lixo até o próximo ataque, que é feito com vantagem."],
+      ["Manipular os Sentidos","pf","Reação: quando um alvo entra a alcance distante, marque 1 PF. Ele faz Instinto ou se move até ficar muito próximo do Otyugh."],IMP]},
+  armigero:{n:"Armígero do Vazio",role:"Padrão · 2º patamar",src:"BdM p.91",dif:13,lim:"9/16",pv:6,pf:4,atq:"+3",atk:"Lança do Vazio · corpo a corpo · 2d8+2 mág",exp:"Aterrorizante +2, Caçador +2",
+    ab:[["Sangrar os Aterrorizados","pf","Reação: ao acertar um alvo Aterrorizado, marque 1 PF para somar 1d8+1 mág."]]},
+  brutamonte:{n:"Brutamonte do Vazio",role:"Brutamonte · 2º patamar",src:"BdM p.91",dif:14,lim:"12/23",pv:6,pf:5,atq:"+4",atk:"Maça do Vazio · corpo a corpo · 2d10+2 mág",exp:"Aterrorizante +2, Bruto +3",
+    ab:[["Proteção do Vazio","passiva","Resistente a dano mágico."],
+      ["Terror Esmagador","pf","Reação: ao acertar um alvo Aterrorizado com ataque padrão, marque 1 PF para causar 2d12+3 em vez do padrão."],IMP]},
+  espreitador:{n:"Espreitador do Vazio",role:"Furtivo · 2º patamar",src:"BdM p.91",dif:14,lim:"8/17",pv:4,pf:5,atq:"+3",atk:"Adagas do Vazio · corpo a corpo · 2d8+3 mág",exp:"Aterrorizante +2, Furtividade +3, Perseguidor +3",
+    ab:[["Ataque Espreitador","passiva","Ataque com vantagem causa 2d10+4 mág em vez do padrão."],
+      ["Sumir da Realidade","ação","Fica Escondido até o próximo ataque, que é feito com vantagem."]]},
+  maculado:{n:"Maculado do Vazio",role:"Atirador · 2º patamar",src:"BdM p.91",dif:15,lim:"8/16",pv:5,pf:4,atq:"+2",atk:"Arco do Vazio · distante · 2d8+3 mág",exp:"Aterrorizante +2, Perseguidor +2",
+    ab:[["Expansão do Vazio","pf","Marque 1 PF: ataque contra todos os alvos distantes. Quem for atingido sofre 2d6+4 mág."],SALTO]},
+  oraculo:{n:"Oráculo do Vazio",role:"Social · 2º patamar",src:"BdM p.91",dif:15,lim:"9/18",pv:4,pf:5,atq:"+1",atk:"Bordão do Vazio · corpo a corpo · 2d6+3 mág",exp:"Aterrorizante +3, Manipulador +3",
+    ab:[["Corromper os Aterrorizados","ação","Um alvo distante Aterrorizado faz Instinto. Se falhar, recebe 1 Marcador do Vazio e fica Vulnerável até ser posto em foco. Com 3 marcadores ou mais, faz movimento de morte (não pode escolher evitar a morte)."],SALTO]},
+  lacaio:{n:"Lacaio do Vazio",role:"Lacaio · 2º patamar",src:"BdM p.91",dif:13,lim:"—",pv:1,pf:1,atq:"−1",atk:"Espada do Vazio · corpo a corpo · 4 mág",exp:"Aterrorizante +2, Perseguidor +2",
+    ab:[["Lacaio (6)","passiva","Derrotado com qualquer dano. A cada 6 de dano, outro lacaio ao alcance do mesmo ataque também cai."],GRUPO]},
+  halloran:{n:"Halloran, o Árbitro do Tabuleiro",role:"Suporte · 2º patamar · NPC",src:"Ficha da casa",dif:14,lim:"9/18",pv:4,pf:5,atq:"+3",atk:"Cachimbo de Osso · corpo a corpo · 1d8+3 mág",exp:"Regras de Todo Jogo +3, Evocação Antiga +2, Lê um Blefe +2",
+    ab:[["Árbitro da Mesa","passiva","Não é afetado pelas Casas Marcadas. Enquanto está na cena, quebrar a regra da sala custa 2 PF em vez de 1."],
+      ["Névoa Ácida","pf","Marque 1 PF: todos muito próximos fazem Agilidade 14. Falha: 2d6+3 mág e Vulnerável até o fim do próximo turno dele."],
+      ["Aposta","ação","Uma vez por cena: o PJ arrisca 1 Esperança num teste de Presença 14. Sucesso: uma pista do próximo desafio ou um item pela metade do preço. Falha: o mestre ganha 1 Medo."],
+      ["Não Toque nas Peças","pf","Reação: quando um aliado próximo é atacado, marque 1 PF para dar desvantagem ao atacante."]]}
+};
+const MATCH = [[/Senhor das Masmorras/,"senhor"],[/Tirano/,"tirano"],[/Olho comandante/,"comandante"],[/Espectador/,"espectador"],[/Olhos? solitário/,"solitario"],[/Nótico/,"notico"],[/Otyugh/,"otyugh"],[/Armígero/,"armigero"],[/Brutamonte/,"brutamonte"],[/Espreitador/,"espreitador"],[/Maculado/,"maculado"],[/Oráculo/,"oraculo"],[/Lacaios? do Vazio/,"lacaio"]];
+const EXTRA = {f2c1:["halloran"],f4c3:["halloran"],f6c2:["halloran"]};
+function threatsOf(n){
+  const keys=[];
+  (n.comp||[]).forEach(([name])=>{ for(const [re,k] of MATCH){ if(re.test(name)){ if(!keys.includes(k)) keys.push(k); } } });
+  (EXTRA[n.id]||[]).forEach(k=>{ if(!keys.includes(k)) keys.push(k); });
+  return keys;
+}
+const TAGTXT={medo:["1 Medo","fear"],medo2:["2 Medo","fear"],pf:["PF","pf"],"grátis":["sem custo","free"],passiva:["passiva",""],"reação":["reação",""],"ação":["ação",""]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function threatCard(k){
+  const t=T[k];
+  const ab=t.ab.map(([nm,tag,tx])=>{ const [lbl,cls]=TAGTXT[tag]||[tag,""]; return `<li><b>${esc(nm)}</b><span class="tag ${cls}">${esc(lbl)}</span> — ${esc(tx)}</li>`; }).join("");
+  return `<details class="threat"><summary>
+    <span class="tn"><b>${esc(t.n)}</b><i>${esc(t.role)} · ${esc(t.src)}</i></span>
+    <span class="statline"><span class="stat"><em>Dif</em>${t.dif}</span><span class="stat"><em>Limiares</em>${esc(t.lim)}</span><span class="stat"><em>PV</em>${esc(t.pv)}</span><span class="stat"><em>PF</em>${t.pf}</span><span class="stat"><em>ATQ</em>${esc(t.atq)}</span></span>
+    <span class="atk">${esc(t.atk)} · Experiências: ${esc(t.exp)}</span>
+    <span class="more">Ver habilidades ▾</span></summary>
+    <ul class="abil">${ab}</ul></details>`;
+}
+N.forEach(n=>{ n.x = X(n.col); });
+const byId = Object.fromEntries(N.map(n=>[n.id,n]));
+const svg = document.getElementById("map");
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs={}) => { const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e; };
+
+for(let r=1;r<TOP;r++){ const t=el("text",{x:8,y:Y[r]+4,class:"rowlabel"}); t.textContent=r; svg.appendChild(t); }
+const star=el("text",{x:8,y:Y[TOP]+4,class:"rowlabel"}); star.textContent="★"; svg.appendChild(star);
+
+const edgeEls = E.map(([a,b])=>{
+  const A=byId[a],B=byId[b];
+  const l=el("line",{x1:A.x,y1:Y[A.row],x2:B.x,y2:Y[B.row],class:"edge"});
+  l.dataset.a=a; l.dataset.b=b; svg.appendChild(l); return l;
+});
+const nodeEls = {};
+for(const n of N){
+  const t=TYPES[n.type];
+  const g=el("g",{class:"node",tabindex:"0",role:"button","aria-label":`${n.reveal?"Mistério ("+n.reveal+")":t.name}: ${n.title}`});
+  const r = n.type==="B" ? 19 : 13;
+  g.appendChild(el("circle",{cx:n.x,cy:Y[n.row],r:r+5,class:"ring"}));
+  g.appendChild(el("circle",{cx:n.x,cy:Y[n.row],r,class:"body",style:`fill:var(--panel-2);stroke:${t.color}`}));
+  g.appendChild(el("circle",{cx:n.x,cy:Y[n.row],r:r-3,style:`fill:${t.color};opacity:.35;pointer-events:none`}));
+  const tx=el("text",{x:n.x,y:Y[n.row]+1}); tx.textContent=t.letter||n.type; if(n.type==="B") tx.setAttribute("font-size","20"); g.appendChild(tx);
+  if(n.env){ const cx=n.x+11, cy=Y[n.row]-11; g.appendChild(el("path",{d:`M${cx} ${cy-5} L${cx+5} ${cy} L${cx} ${cy+5} L${cx-5} ${cy} Z`,class:"envmark"})); }
+  g.addEventListener("click",()=>select(n.id));
+  g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); select(n.id);} });
+  svg.appendChild(g); nodeEls[n.id]=g;
+}
+
+const detail=document.getElementById("detail");
+function render(n){
+  const t=TYPES[n.type];
+  let h=`<div class="dhead"><span class="badge" style="background:${t.color}">${n.reveal?"Mistério → "+esc(n.reveal):t.name}${n.code&&n.code!==t.name?" · "+esc(n.code):""}</span>
+    <h2 class="dtitle">${esc(n.title)}</h2>
+    <div class="meta">Linha ${n.row===TOP?"★":n.row} · nó da ${esc(n.pos)} · nó ${esc(n.id)} no Spire Map</div></div>`;
+  if(n.body) h+=`<p class="prose">${esc(n.body)}</p>`;
+  if(n.npc) h+=`<div class="block memento"><h3>${esc(n.npc.name)}</h3><p class="prose foot">${esc(n.npc.who)}</p><ul class="notes">${n.npc.lines.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="prose foot">${esc(n.npc.gm)}</p></div>`;
+  if(n.clue) h+=`<div class="block memento"><h3>${esc(n.clue.h1)}</h3><p class="prose">${esc(n.clue.intro)}</p><h3>${esc(n.clue.h2)}</h3><ul class="notes">${n.clue.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="prose foot">${esc(n.clue.gm)}</p></div>`;
+  if(n.comp){
+    h+=`<div class="block"><h3>Composição</h3><ul class="comp">${n.comp.map(([a,p])=>`<li><span>${esc(a)}</span><span>${p} PB</span></li>`).join("")}<li class="total"><span>Total</span><span>${esc(n.total)} PB</span></li></ul></div>`;
+  }
+  if(n.loot) h+=`<div class="block"><h3>${n.type==="B"?"Recompensa":"Tesouro"}</h3><ul class="notes">${n.loot.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  if(n.notes) h+=`<div class="block"><h3>Como usar</h3><ul class="notes">${n.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  const tk=threatsOf(n);
+  if(tk.length) h+=`<div class="block"><h3>${n.type==="Q"||n.type==="S"?"Personagens":"Fichas das ameaças"}</h3><div class="threats">${tk.map(threatCard).join("")}</div></div>`;
+  h+=`<div class="block"><h3>Mapas e cenas</h3><div class="maps">${n.maps.map(m=>`<div class="mapref"><span class="k">${esc(m.k)}</span><a href="${m.url}" target="_blank" rel="noopener">${esc(m.name)} ↗</a><span class="v">Variante: ${esc(m.v)} · Foundry: ${esc(m.fv)}</span></div>`).join("")}</div></div>`;
+  detail.innerHTML=h;
+}
+function select(id){
+  for(const k in nodeEls) nodeEls[k].classList.toggle("sel",k===id);
+  document.querySelectorAll("#rows tr").forEach(tr=>tr.classList.toggle("sel",tr.dataset.id===id));
+  render(byId[id]);
+  try{ localStorage.setItem("andar5-no",id); }catch(e){}
+}
+
+let activePath=null;
+const pathnote=document.getElementById("pathnote");
+document.querySelectorAll(".paths button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const p=btn.dataset.path;
+    activePath = activePath===p ? null : p;
+    document.querySelectorAll(".paths button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.path===activePath)));
+    const set = activePath ? PATHS[activePath].nodes : null;
+    edgeEls.forEach(l=>{
+      const on = set && set.some((id,i)=> i<set.length-1 && set[i]===l.dataset.a && set[i+1]===l.dataset.b);
+      l.classList.toggle("on",!!on);
+    });
+    for(const k in nodeEls) nodeEls[k].classList.toggle("dim", !!set && !set.includes(k));
+    pathnote.textContent = activePath ? PATHS[activePath].note : "Escolha um caminho para destacá-lo no mapa.";
+  });
+});
+
+const rows=document.getElementById("rows");
+const order=[...N].sort((a,b)=>a.row-b.row||a.x-b.x);
+for(const n of order){
+  const tr=document.createElement("tr"); tr.dataset.id=n.id; tr.tabIndex=0;
+  const m=n.maps[0];
+  tr.innerHTML=`<td class="mono">${n.row===TOP?"★":n.row}</td><td><span class="badge" style="background:${TYPES[n.type].color}">${TYPES[n.type].letter||n.type}</span></td><td>${n.code?esc(n.code)+" · ":""}${n.reveal?esc(n.reveal)+" · ":""}${esc(n.title)}</td><td class="mono">${n.total?esc(n.total):"—"}</td><td><a href="${m.url}" target="_blank" rel="noopener">${esc(m.name)}</a></td><td>${esc(m.v)}</td>`;
+  tr.addEventListener("click",e=>{ if(e.target.closest("a")) return; select(n.id); detail.scrollIntoView({behavior:"smooth",block:"nearest"}); });
+  tr.addEventListener("keydown",e=>{ if(e.key==="Enter"){ select(n.id); } });
+  rows.appendChild(tr);
+}
+
+document.getElementById("visions").innerHTML = VISIONS.map(([v,s],i)=>`<li><span class="die">${i+1}</span><span>${esc(v)}<small>${esc(s)}</small></span></li>`).join("");
+
+let start="f6c2";
+try{ const s=localStorage.getItem("andar5-no"); if(s && byId[s]) start=s; }catch(e){}
+select(start);
+</script>
+
+</body>
+</html>
