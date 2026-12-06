@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.3
+
+- Ampulhetas: o efeito da Pressão da Esfera — Eco da Lembrança fala de uma memória do Inventor, e não do Demiurgo, para não entregar o plot antes de o grupo entender a Esfera.
+- Andar 5 (O Tabuleiro do Olho): mapa clicável em `docs/andar-5` e tokens com arte pintada. Os tokens do andar 4 também trocaram a arte.
+
 ## 0.13.2
 
 - Mapa de NPCs: o botão no diretório de Atores ocupa uma linha inteira, sem quebrar o texto nem apertar os botões vizinhos.
