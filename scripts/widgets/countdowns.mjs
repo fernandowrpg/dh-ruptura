@@ -25,6 +25,14 @@ function clampInt(value, min, max, fallback) {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 }
 
+/**
+ * Nome e efeito podem ser chaves de tradução (as ampulhetas dos andares guardam a chave):
+ * cada pessoa vê o texto no próprio idioma. Texto escrito pelo mestre fica como está.
+ */
+export function translate(text) {
+  return text && game.i18n.has(text) ? game.i18n.localize(text) : text;
+}
+
 function normalize(data = {}) {
   const max = clampInt(data.max, 1, MAX_STEPS, 4);
   return {
@@ -88,12 +96,12 @@ export async function removeCountdown(id) {
 /** Sussurra ao mestre o efeito da ampulheta que acabou de zerar. */
 function announceZero(item) {
   const gms = game.users.filter((user) => user.isGM).map((user) => user.id);
-  const effect = item.effect ? `<p>${escape(item.effect)}</p>` : '';
+  const effect = item.effect ? `<p>${escape(translate(item.effect))}</p>` : '';
   const loop = item.loop ? `<p><em>${game.i18n.localize('RUPTURA.Countdowns.LoopHint')}</em></p>` : '';
   ChatMessage.create({
     speaker: { alias: game.i18n.localize('RUPTURA.Countdowns.Title') },
     whisper: gms,
-    content: `<h3><i class="fa-solid fa-hourglass-end"></i> ${escape(item.name)}</h3>${effect}${loop}`
+    content: `<h3><i class="fa-solid fa-hourglass-end"></i> ${escape(translate(item.name))}</h3>${effect}${loop}`
   });
 }
 
@@ -115,6 +123,7 @@ function presetGroups() {
     .map((variant) => ({ variant, presets: variant.countdowns }));
 }
 
+/** A predefinição já traduzida, para listar ou para macros. */
 function localizePreset(preset) {
   return {
     ...preset,
@@ -140,7 +149,7 @@ async function openForm(item) {
 
   const content = `
     <div class="form-group"><label>${t('Field.Name')}</label>
-      <div class="form-fields"><input type="text" name="name" value="${escape(item ? data.name : '')}" autofocus></div></div>
+      <div class="form-fields"><input type="text" name="name" value="${escape(item ? translate(data.name) : '')}" autofocus></div></div>
     <div class="form-group"><label>${t('Field.Steps')}</label>
       <div class="form-fields"><input type="number" name="max" min="1" max="${MAX_STEPS}" step="1" value="${data.max}"></div></div>
     ${item ? `<div class="form-group"><label>${t('Field.Value')}</label>
@@ -152,7 +161,7 @@ async function openForm(item) {
     <div class="form-group"><label>${t('Field.Visible')}</label>
       <div class="form-fields"><input type="checkbox" name="visible"${data.visible ? ' checked' : ''}></div></div>
     <div class="form-group stacked"><label>${t('Field.Effect')}</label>
-      <textarea name="effect" rows="3">${escape(data.effect)}</textarea></div>`;
+      <textarea name="effect" rows="3">${escape(translate(data.effect))}</textarea></div>`;
 
   const result = await DialogV2.prompt({
     window: { title: t(item ? 'Edit' : 'New'), icon: 'fa-solid fa-hourglass-half' },
@@ -164,6 +173,10 @@ async function openForm(item) {
   if (!result) return;
   if (!item) return addCountdown(result);
   const value = clampInt(result.value, 0, clampInt(result.max, 1, MAX_STEPS, item.max), item.value);
+  // Texto que o mestre não mexeu continua como chave de tradução.
+  for (const field of ['name', 'effect']) {
+    if (String(result[field] ?? '').trim() === translate(item[field])) result[field] = item[field];
+  }
   return patch(item.id, { ...result, value });
 }
 
@@ -171,7 +184,7 @@ async function confirmRemove(item) {
   const { DialogV2 } = foundry.applications.api;
   const yes = await DialogV2.confirm({
     window: { title: game.i18n.localize('RUPTURA.Countdowns.Remove') },
-    content: `<p>${game.i18n.format('RUPTURA.Countdowns.RemoveConfirm', { name: escape(item.name) })}</p>`,
+    content: `<p>${game.i18n.format('RUPTURA.Countdowns.RemoveConfirm', { name: escape(translate(item.name)) })}</p>`,
     rejectClose: false
   });
   if (yes) removeCountdown(item.id);
@@ -250,15 +263,17 @@ function updateCard(card, item) {
   const ratio = item.value / item.max;
   const empty = item.value === 0;
   const t = (key) => game.i18n.localize(`RUPTURA.Countdowns.${key}`);
+  const name = translate(item.name);
+  const effectText = translate(item.effect);
 
   card.classList.toggle('rc-zero', empty);
   card.classList.toggle('rc-hidden', !item.visible);
   card.querySelector('.rc-hourglass').classList.toggle('rc-full', item.value >= item.max);
   card.style.setProperty('--rc-ratio', ratio.toFixed(4));
-  card.title = item.effect && canEdit() ? `${item.name}\n${item.effect}` : item.name;
-  card.setAttribute('aria-label', `${item.name}: ${stepLabel(item)}`);
+  card.title = effectText && canEdit() ? `${name}\n${effectText}` : name;
+  card.setAttribute('aria-label', `${name}: ${stepLabel(item)}`);
 
-  card.querySelector('.rc-name').textContent = item.name;
+  card.querySelector('.rc-name').textContent = name;
   card.querySelector('.rc-count').textContent = `${item.value}/${item.max}`;
 
   const meta = card.querySelector('.rc-meta');
@@ -292,8 +307,8 @@ function updateCard(card, item) {
 
   const effect = card.querySelector('.rc-effect');
   if (effect) {
-    effect.textContent = item.effect;
-    effect.hidden = !item.effect;
+    effect.textContent = effectText;
+    effect.hidden = !effectText;
   }
 
   const step = card.querySelector('.rc-step');
@@ -363,7 +378,7 @@ function buildFooter() {
     select.value = '';
     const group = presetGroups().find((g) => g.variant.id === variantId);
     const preset = group?.presets[Number(index)];
-    if (preset) addCountdown(localizePreset(preset));
+    if (preset) addCountdown(preset);
   });
 
   footer.append(add, select);

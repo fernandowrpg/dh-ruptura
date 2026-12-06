@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.4
+
+- Ampulhetas: as que vêm dos andares guardam a chave de tradução, e cada pessoa vê o nome e o efeito no idioma do próprio Foundry. Antes o texto ficava preso no idioma de quem criou a ampulheta. Nome e efeito escritos ou editados pelo mestre continuam como foram escritos.
+
 ## 0.13.3
 
 - Ampulhetas: o efeito da Pressão da Esfera — Eco da Lembrança fala de uma memória do Inventor, e não do Demiurgo, para não entregar o plot antes de o grupo entender a Esfera.
