@@ -16,6 +16,7 @@ import { registerSigils, sigilsApi } from './widgets/sigils.mjs';
 import { registerRingsMap, ringsMapApi } from './widgets/rings-map.mjs';
 import { registerNpcMap, npcMapApi } from "./widgets/npc-map.mjs";
 import builtinThemes from '../themes/index.mjs';
+import { registerDiceHooks } from './dice.mjs';
 
 registerVitalsWidget();
 registerCountdownsWidget();
@@ -47,6 +48,7 @@ Hooks.once('init', () => {
 
   game.modules.get(MODULE_ID).api = api;
   registerSettings();
+  registerDiceHooks();
   applyTheme();
 });
 

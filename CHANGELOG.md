@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.5
+
+- Dice So Nice: um tema de dados por andar da Esfera (grupo "A Ruptura"), na cor do andar. A face mais alta de cada dado (d4 a d20) traz o sigilo do andar; os andares sem runa ainda ficam só com a cor.
+
 ## 0.13.4
 
 - Ampulhetas: as que vêm dos andares guardam a chave de tradução, e cada pessoa vê o nome e o efeito no idioma do próprio Foundry. Antes o texto ficava preso no idioma de quem criou a ampulheta. Nome e efeito escritos ou editados pelo mestre continuam como foram escritos.
