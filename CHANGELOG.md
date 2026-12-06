@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.8
+
+- Dados dos andares: os temas no Dice So Nice se chamam só "Andar 1" a "Andar 12", sem o nome do andar, para não dar spoiler aos jogadores.
+
 ## 0.13.7
 
 - Dados dos andares: as runas carregam ao abrir o mundo, mesmo que ninguém tenha escolhido o tema nas configurações. Antes, uma rolagem com o tema definido por macro mostrava o caminho da imagem escrito na face.

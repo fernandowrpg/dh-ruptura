@@ -25,7 +25,8 @@ function darken(hex, factor) {
 export function registerDiceThemes(dice3d) {
   for (const floor of FLOORS) {
     const id = `ruptura-${floor.id}`;
-    const name = `${game.i18n.localize(floor.label)}`;
+    // Só o número: o nome do andar entregaria o que vem pela frente.
+    const name = `Andar ${floor.floor}`;
     dice3d.addColorset({
       name: id,
       description: name,
