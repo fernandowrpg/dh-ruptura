@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.6
+
+- Dados dos andares: o sigilo da face mais alta usa uma versão própria da runa, na cor do andar, com traço grosso e contorno escuro, para ser lido sobre o dado. As imagens ficam em `assets/dice`.
+
 ## 0.13.5
 
 - Dice So Nice: um tema de dados por andar da Esfera (grupo "A Ruptura"), na cor do andar. A face mais alta de cada dado (d4 a d20) traz o sigilo do andar; os andares sem runa ainda ficam só com a cor.

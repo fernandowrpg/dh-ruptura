@@ -4,14 +4,8 @@
 
 import FLOORS from '../themes/sombria/floors.mjs';
 
-/** Runa (imagem do Sigil Generator) de cada andar. */
-const SIGIL_IMAGES = {
-  ossario: 'sigil-generator-runas/runa-255375686.png', // Myrune
-  teia: 'sigil-generator-runas/runa-702030046.png', // Xanosk
-  cofre: 'sigil-generator-runas/runa-921421196.png', // Vessarith
-  galeria: 'sigil-generator-runas/runa-602167469.png', // Lethmora
-  tabuleiro: 'sigil-generator-runas/runa-511052026.png' // Nhaldrim
-};
+/** Runa de cada andar, recolorida e engrossada para ler no dado (assets/dice). */
+const SIGIL_FLOORS = ['ossario', 'teia', 'cofre', 'galeria', 'tabuleiro'];
 
 const DICE = {
   d4: ['1', '2', '3', '4'],
@@ -44,7 +38,9 @@ export function registerDiceThemes(dice3d) {
       material: 'metal'
     }, 'default');
     dice3d.addSystem({ id, name, group: 'A Ruptura' }, 'default');
-    const sigil = SIGIL_IMAGES[floor.id];
+    const sigil = SIGIL_FLOORS.includes(floor.id)
+      ? `modules/dh-ruptura/assets/dice/${floor.id}.png`
+      : null;
     for (const [type, labels] of Object.entries(DICE)) {
       const faces = [...labels];
       if (sigil) faces[faces.length - 1] = sigil;
