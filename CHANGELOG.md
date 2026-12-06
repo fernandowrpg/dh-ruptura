@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.7
+
+- Dados dos andares: as runas carregam ao abrir o mundo, mesmo que ninguém tenha escolhido o tema nas configurações. Antes, uma rolagem com o tema definido por macro mostrava o caminho da imagem escrito na face.
+
 ## 0.13.6
 
 - Dados dos andares: o sigilo da face mais alta usa uma versão própria da runa, na cor do andar, com traço grosso e contorno escuro, para ser lido sobre o dado. As imagens ficam em `assets/dice`.

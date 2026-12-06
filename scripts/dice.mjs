@@ -47,6 +47,13 @@ export function registerDiceThemes(dice3d) {
       dice3d.addDicePreset({ type, labels: faces, system: id, colorset: id });
     }
   }
+  // O Dice So Nice só carrega as texturas dos temas escolhidos por alguém
+  // nas configurações. Sem isso, um dado com aparência definida pela rolagem
+  // (macro, outro módulo) desenha o caminho da imagem como texto.
+  for (const [id, system] of dice3d.DiceFactory.systems) {
+    if (!id.startsWith('ruptura-')) continue;
+    for (const preset of system.dice.values()) preset.loadTextures();
+  }
 }
 
 export function registerDiceHooks() {
